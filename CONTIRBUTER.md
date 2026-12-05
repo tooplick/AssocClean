@@ -108,7 +108,7 @@ dotnet publish .\AssocClean.csproj -c Release -r win-x64 `
   -p:PublishSingleFile=true -o .\release\FullExe
 ```
 
-发布包不依赖用户另外安装 .NET Windows Desktop Runtime。版本号只修改 `AssocClean.csproj` 中的 `<Version>`，推送到 `main` 后自动打标签工作流会从程序集读取版本并生成 `vX.Y.Z` 标签。
+发布包不依赖用户另外安装 .NET Windows Desktop Runtime。版本号只修改 `AssocClean.csproj` 中的 `<Version>`；包含该文件变更的提交推送到 `main` 后，自动打标签工作流会从程序集读取版本并生成 `vX.Y.Z` 标签。
 
 ## 提交和 Pull Request
 

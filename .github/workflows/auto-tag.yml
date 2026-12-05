@@ -4,7 +4,8 @@ on:
   push:
     branches:
       - main
-  workflow_dispatch:
+    paths:
+      - AssocClean.csproj
 
 permissions:
   actions: write
