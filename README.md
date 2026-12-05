@@ -51,17 +51,39 @@ AssocClean/
 │       └── release.yml      # 标签触发的 GitHub Release 构建
 ├── AssocClean.csproj        # .NET 10 WPF 项目文件
 ├── app.manifest             # Windows 清单和 DPI 配置
-├── App.xaml                 # 应用资源和 WPF-UI 主题
-├── MainWindow.xaml          # 主窗口和侧边导航
-├── ScanPage.xaml            # 残留扫描页面
-├── BackupPage.xaml          # 备份恢复页面
-├── SettingsPage.xaml        # 设置页面
-├── Engine.cs                # 扫描、清理和注册表备份引擎
-├── UiFlow.cs                # 提权清理和还原流程
-├── LogHub.cs                # 全局日志总线
+├── App.xaml                 # 应用入口资源和 WPF-UI 主题
+├── App.xaml.cs              # 启动、命令行模式和全局异常处理
+├── Core/                    # 注册表扫描、清理和提权流程
+│   ├── Engine.cs            # 注册表扫描、备份和清理
+│   ├── UiFlow.cs            # UAC 提权清理和还原
+│   ├── Models/
+│   │   ├── CleanItem.cs
+│   │   └── RegistryRoot.cs
+│   └── Scanning/
+│       ├── CommandAnalyzer.cs
+│       └── CommandVerdict.cs
+├── Infrastructure/          # 跨页面基础设施
+│   └── LogHub.cs
+├── UI/                      # WPF 窗口和页面
+│   ├── Windows/
+│   │   ├── MainWindow.xaml
+│   │   ├── MainWindow.xaml.cs
+│   │   ├── DialogWindow.xaml
+│   │   └── DialogWindow.xaml.cs
+│   └── Pages/
+│       ├── ScanPage.xaml
+│       ├── ScanPage.xaml.cs
+│       ├── BackupPage.xaml
+│       ├── BackupPage.xaml.cs
+│       ├── LogPage.xaml
+│       ├── LogPage.xaml.cs
+│       ├── SettingsPage.xaml
+│       └── SettingsPage.xaml.cs
 ├── README.md                # 项目说明
 └── LICENSE                  # MIT 许可证
 ```
+
+根目录只保留应用入口、项目配置和发布相关文件。页面代码放在 `UI`，注册表处理放在 `Core`，日志等跨模块能力放在 `Infrastructure`；当前仍使用统一的 `AssocClean` 命名空间，目录整理不会改变现有页面和业务 API。
 
 ## 安全边界与限制
 
