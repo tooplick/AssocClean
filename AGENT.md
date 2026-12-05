@@ -65,6 +65,12 @@ AssocClean.exe /scan <报告路径>
 - 修改发布配置时，使用独立输出目录执行一次 `dotnet publish`，避免正在运行的程序锁定默认输出文件。
 - 构建产物位于 `bin/`、`obj/` 和 `release/`，不得提交到 Git；提交前检查 `git status --short`。
 
+## 提交规范
+
+- 提交信息和提交正文不得附带 Agent、Copilot、自动化工具或其他工具作者署名。
+- 不得添加 `Co-authored-by`、`Co-Authored-By` 等工具署名行。
+- Git 提交作者使用仓库已配置的真实开发者身份，不要修改为工具或 Agent 身份。
+
 ## 版本与发布
 
 - `AssocClean.csproj` 中的 `<Version>` 是唯一版本来源，设置页从程序集版本读取显示值。
