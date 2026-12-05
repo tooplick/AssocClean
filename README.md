@@ -12,76 +12,15 @@ AssocClean 是一个面向 Windows 的文件关联残留清理工具。它扫描
 
 从 GitHub Releases 下载最新版本的压缩包，解压后运行 `AssocClean.exe`。  
 
-发布压缩包为 win-x64 自包含单文件版本，不需要另外安装 .NET 10 Windows Desktop Runtime。
-
 首次清理前建议确认扫描结果。默认会在清理前自动备份，备份目录为：
 
 ```text
 %LocalAppData%\AssocClean\Backups\<时间戳>\
 ```
 
-## 从源码构建与发布
+## 贡献与开发
 
-需要 .NET 10 SDK 和 Windows 环境。在项目根目录执行：
-
-```powershell
-dotnet restore .\AssocClean.csproj
-dotnet build .\AssocClean.csproj -c Release
-dotnet publish .\AssocClean.csproj -c Release -r win-x64 --self-contained true `
-  -p:IncludeNativeLibrariesForSelfExtract=true `
-  -p:PublishSingleFile=true -o .\release
-```
-
-如果只想构建依赖运行时的较小版本，可以使用：
-
-```powershell
-dotnet publish .\AssocClean.csproj -c Release -r win-x64 --self-contained false `
-  -p:PublishSingleFile=true -o .\release
-```
-
-发布版本以 `AssocClean.csproj` 中的 `<Version>` 为唯一来源。推送到 `main` 后，GitHub Actions 会从生成的 `AssocClean.dll` 读取程序集版本，自动创建对应的 `vX.Y.Z` 标签；标签推送后会自动构建并发布 GitHub Release。
-
-## 项目结构
-
-```text
-AssocClean/
-├── .github/
-│   └── workflows/
-│       ├── auto-tag.yml     # 从程序集版本自动创建标签
-│       └── release.yml      # 标签触发的 GitHub Release 构建
-├── AssocClean.csproj        # .NET 10 WPF 项目文件
-├── app.manifest             # Windows 清单和 DPI 配置
-├── App.xaml                 # 应用入口资源和 WPF-UI 主题
-├── App.xaml.cs              # 启动、命令行模式和全局异常处理
-├── Core/                    # 注册表扫描、清理和提权流程
-│   ├── Engine.cs            # 注册表扫描、备份和清理
-│   ├── UiFlow.cs            # UAC 提权清理和还原
-│   ├── Models/
-│   │   ├── CleanItem.cs
-│   │   └── RegistryRoot.cs
-│   └── Scanning/
-│       ├── CommandAnalyzer.cs
-│       └── CommandVerdict.cs
-├── Infrastructure/          # 跨页面基础设施
-│   └── LogHub.cs             # 本地日志写入
-├── UI/                      # WPF 窗口和页面
-│   ├── Windows/
-│   │   ├── MainWindow.xaml
-│   │   ├── MainWindow.xaml.cs
-│   │   ├── DialogWindow.xaml
-│   │   └── DialogWindow.xaml.cs
-│   └── Pages/
-│       ├── ScanPage.xaml
-│       ├── ScanPage.xaml.cs
-│       ├── BackupPage.xaml
-│       ├── BackupPage.xaml.cs
-│       ├── SettingsPage.xaml
-│       └── SettingsPage.xaml.cs
-├── README.md                # 项目说明
-└── LICENSE                  # MIT 许可证
-```
-
-根目录只保留应用入口、项目配置和发布相关文件。页面代码放在 `UI`，注册表处理放在 `Core`，日志写入放在 `Infrastructure`；日志默认保存到 `%LocalAppData%\AssocClean\Logs\assocclean.log`。当前仍使用统一的 `AssocClean` 命名空间，目录整理不会改变现有页面和业务 API。
+源码构建、发布命令、项目结构和贡献规范请参阅 [CONTIRBUTER.md](CONTIRBUTER.md)。
 
 ## 安全边界与限制
 

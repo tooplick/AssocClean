@@ -144,6 +144,44 @@ namespace AssocClean
             return v;
         }
 
+        static bool IsProtectedSystemProgId(Root root, string pid)
+        {
+            if (root.Hive != "HKLM" || string.IsNullOrEmpty(pid)) return false;
+            if (pid.StartsWith("Windows.", StringComparison.OrdinalIgnoreCase)) return true;
+
+            switch (pid.ToLowerInvariant())
+            {
+                case "batfile":
+                case "cmdfile":
+                case "comfile":
+                case "exefile":
+                case "dllfile":
+                case "drvfile":
+                case "ocxfile":
+                case "cplfile":
+                case "regfile":
+                case "inffile":
+                case "txtfile":
+                case "vbsfile":
+                case "vbefile":
+                case "jsfile":
+                case "jsefile":
+                case "wsffile":
+                case "wshfile":
+                case "scriptletfile":
+                case "zapfile":
+                case "shcmdfile":
+                case "shell.cdburn":
+                case "directory":
+                case "folder":
+                case "drive":
+                case "unknown":
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
         static CleanItem NewItem(OpType op, string hive, RegistryView view, string subKey, string valueName,
             string display, string target, string kind, string status)
         {
@@ -289,6 +327,7 @@ namespace AssocClean
         static void AddRefItem(Root root, string ext, string pid, bool fromOwp,
             List<CleanItem> items, Dictionary<string, Verdict> cache, HashSet<string> staleProgIds)
         {
+            if (IsProtectedSystemProgId(root, pid)) return;
             Verdict v;
             try { v = Resolve(root, pid, cache); }
             catch { return; }
@@ -323,6 +362,7 @@ namespace AssocClean
 
         static void ScanVerbsUnder(Root root, string shellPath, string pid, List<CleanItem> items)
         {
+            if (IsProtectedSystemProgId(root, pid)) return;
             RegistryKey sh = null;
             try { sh = OpenSub(root.Hive, root.View, shellPath); }
             catch { }
@@ -386,16 +426,18 @@ namespace AssocClean
             foreach (CleanItem it in items)
             {
                 string keyPath = BackupKeyFor(it);
-                if (backups.ContainsKey(keyPath)) continue;
+                string backupId = BackupIdFor(it, keyPath);
+                if (backups.ContainsKey(backupId)) continue;
 
-                string file = Path.Combine(backupDir, Sanitize(keyPath) + ".reg");
-                backups[keyPath] = RegExport(keyPath, file, log);
+                string file = Path.Combine(backupDir, Sanitize(keyPath) + ViewFileSuffix(it.View) + ".reg");
+                backups[backupId] = RegExport(keyPath, it.View, file, log);
             }
 
             foreach (CleanItem it in items)
             {
                 string keyPath = BackupKeyFor(it);
-                if (backups.TryGetValue(keyPath, out bool backedUp) && backedUp)
+                string backupId = BackupIdFor(it, keyPath);
+                if (backups.TryGetValue(backupId, out bool backedUp) && backedUp)
                     ApplyItem(it, log);
                 else
                     log.Add("Clean SKIPPED (backup failed): " + it.Describe());
@@ -413,17 +455,55 @@ namespace AssocClean
             };
             if (suffix != null && sub.EndsWith(suffix, StringComparison.OrdinalIgnoreCase))
                 sub = sub.Substring(0, sub.Length - suffix.Length);
-            // 32 位视图在 reg.exe 中对应 WOW6432Node 路径,必须区分,否则会备份/还原到错误的键
-            string wow = it.View == RegistryView.Registry32 ? "\\WOW6432Node" : "";
-            return it.Hive + wow + "\\" + sub;
+            return it.Hive + "\\" + sub;
         }
 
-        public static bool RegExport(string keyPath, string file, List<string> log)
+        static string BackupIdFor(CleanItem it, string keyPath)
+        {
+            return it.Hive + "\u001F" + (int)it.View + "\u001F" + keyPath;
+        }
+
+        static string ViewFileSuffix(RegistryView view)
+        {
+            if (view == RegistryView.Registry32) return "__reg32";
+            if (view == RegistryView.Registry64) return "__reg64";
+            return Environment.Is64BitOperatingSystem ? "__reg64" : "__default";
+        }
+
+        static string RegViewSwitch(RegistryView view)
+        {
+            if (view == RegistryView.Registry32) return "/reg:32";
+            if (view == RegistryView.Registry64) return "/reg:64";
+            return Environment.Is64BitOperatingSystem ? "/reg:64" : null;
+        }
+
+        static RegistryView ImportView(string file)
+        {
+            string name = Path.GetFileNameWithoutExtension(file);
+            if (name.EndsWith("__reg32", StringComparison.OrdinalIgnoreCase)
+                || name.IndexOf("_WOW6432Node_", StringComparison.OrdinalIgnoreCase) >= 0)
+                return RegistryView.Registry32;
+            if (name.EndsWith("__reg64", StringComparison.OrdinalIgnoreCase))
+                return RegistryView.Registry64;
+            return RegistryView.Default;
+        }
+
+        static string ViewLogSuffix(RegistryView view)
+        {
+            if (view == RegistryView.Registry32) return " (32-bit)";
+            if (view == RegistryView.Registry64) return " (64-bit)";
+            return "";
+        }
+
+        public static bool RegExport(string keyPath, RegistryView view, string file, List<string> log)
         {
             try
             {
                 // 不预先删除旧文件,导出失败时保留原有备份;成功时 /y 覆盖
-                ProcessStartInfo psi = new ProcessStartInfo("reg.exe", "export \"" + keyPath + "\" \"" + file + "\" /y")
+                string viewSwitch = RegViewSwitch(view);
+                string args = "export \"" + keyPath + "\" \"" + file + "\" /y";
+                if (!string.IsNullOrEmpty(viewSwitch)) args += " " + viewSwitch;
+                ProcessStartInfo psi = new ProcessStartInfo("reg.exe", args)
                 {
                     UseShellExecute = false,
                     CreateNoWindow = true,
@@ -436,21 +516,21 @@ namespace AssocClean
                     p.StandardError.ReadToEnd();
                     if (!p.WaitForExit(15000))
                     {
-                        log.Add("Backup FAILED (operation timed out): " + keyPath);
+                        log.Add("Backup FAILED (operation timed out): " + keyPath + ViewLogSuffix(view));
                         return false;
                     }
                     if (p.ExitCode == 0)
                     {
-                        log.Add("Backup OK: " + keyPath);
+                        log.Add("Backup OK: " + keyPath + ViewLogSuffix(view));
                         return true;
                     }
-                    log.Add("Backup FAILED (registry key may not exist): " + keyPath);
+                    log.Add("Backup FAILED (registry key may not exist): " + keyPath + ViewLogSuffix(view));
                     return false;
                 }
             }
             catch (Exception ex)
             {
-                log.Add("Backup FAILED: " + keyPath + " :: " + ex.Message);
+                log.Add("Backup FAILED: " + keyPath + ViewLogSuffix(view) + " :: " + ex.Message);
                 return false;
             }
         }
@@ -459,7 +539,11 @@ namespace AssocClean
         {
             try
             {
-                ProcessStartInfo psi = new ProcessStartInfo("reg.exe", "import \"" + file + "\"")
+                RegistryView view = ImportView(file);
+                string viewSwitch = RegViewSwitch(view);
+                string args = "import \"" + file + "\"";
+                if (!string.IsNullOrEmpty(viewSwitch)) args += " " + viewSwitch;
+                ProcessStartInfo psi = new ProcessStartInfo("reg.exe", args)
                 {
                     UseShellExecute = false,
                     CreateNoWindow = true,

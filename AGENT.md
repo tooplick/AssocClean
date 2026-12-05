@@ -68,7 +68,7 @@ AssocClean.exe /scan <报告路径>
 ## 版本与发布
 
 - `AssocClean.csproj` 中的 `<Version>` 是唯一版本来源，设置页从程序集版本读取显示值。
-- 版本使用三段式格式，例如 `1.0.0`；发布标签格式为 `v1.0.0`。
+- 版本使用三段式格式，例如 `1.0.1`；发布标签格式为 `v1.0.1`。
 - 推送到 `main` 后，`.github/workflows/auto-tag.yml` 会从生成的 `AssocClean.dll` 读取程序集版本并创建标签。
 - 标签推送后，`.github/workflows/release.yml` 会构建并上传 GitHub Release。
 - 不要手工修改设置页中的版本字符串来伪造版本，也不要覆盖已有版本标签，除非用户明确要求重发该版本。

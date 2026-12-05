@@ -5,3 +5,6 @@ publish/
 release/
 *.user
 .vs/
+assocclean.log
+# 日志文件
+*.log

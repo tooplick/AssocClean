@@ -111,6 +111,7 @@ namespace AssocClean
         {
             if (string.IsNullOrEmpty(exe)) return Skip();
             if (File.Exists(exe)) return Ok();
+            if (IsWindowsSystemPath(exe)) return Suspect(exe);
             // 相对名:在系统目录解析(regedit.exe / PrintBrmUI.exe 等)
             if (exe.IndexOf('\\') < 0 && exe.IndexOf(':') < 0)
             {
@@ -150,6 +151,24 @@ namespace AssocClean
                 catch { }
             }
             return Missing(exe);
+        }
+
+        static bool IsWindowsSystemPath(string path)
+        {
+            if (string.IsNullOrEmpty(path) || path.StartsWith("\\\\")) return false;
+            try
+            {
+                string windir = Environment.GetEnvironmentVariable("windir");
+                if (string.IsNullOrEmpty(windir)) windir = "C:\\Windows";
+                string fullPath = Path.GetFullPath(path).TrimEnd('\\');
+                string fullWindows = Path.GetFullPath(windir).TrimEnd('\\');
+                return fullPath.Equals(fullWindows, StringComparison.OrdinalIgnoreCase)
+                    || fullPath.StartsWith(fullWindows + "\\", StringComparison.OrdinalIgnoreCase);
+            }
+            catch
+            {
+                return false;
+            }
         }
     }
 }
