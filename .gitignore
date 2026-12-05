@@ -1,0 +1,7 @@
+# 构建产物
+bin/
+obj/
+publish/
+release/
+*.user
+.vs/

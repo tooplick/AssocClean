@@ -1,0 +1,69 @@
+name: Auto Tag Release
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: write
+
+jobs:
+  tag:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore dependencies
+        run: dotnet restore .\AssocClean.csproj
+
+      - name: Build and read assembly version
+        id: version
+        shell: pwsh
+        run: |
+          dotnet build .\AssocClean.csproj --configuration Release --no-restore
+          $assemblyPath = Join-Path $env:GITHUB_WORKSPACE 'bin\Release\net10.0-windows\AssocClean.dll'
+          if (-not (Test-Path $assemblyPath)) {
+            throw "程序集不存在: $assemblyPath"
+          }
+
+          $version = [System.Reflection.AssemblyName]::GetAssemblyName($assemblyPath).Version.ToString(3)
+          if ($version -notmatch '^\d+\.\d+\.\d+$') {
+            throw "程序集版本不是三段式版本号: $version"
+          }
+
+          $tag = "v$version"
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+          Write-Host "程序集版本: $version"
+          Write-Host "目标标签: $tag"
+
+      - name: Create release tag
+        shell: pwsh
+        env:
+          RELEASE_TAG: ${{ steps.version.outputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $existing = git ls-remote --tags origin "refs/tags/$env:RELEASE_TAG"
+          if ($LASTEXITCODE -eq 0 -and $existing) {
+            Write-Host "标签 $env:RELEASE_TAG 已存在，跳过创建。"
+            exit 0
+          }
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git tag $env:RELEASE_TAG
+          git push origin "refs/tags/$env:RELEASE_TAG"
+          Write-Host "已创建并推送标签 $env:RELEASE_TAG。"
+
+          gh workflow run release.yml --ref $env:RELEASE_TAG
+          Write-Host "已触发标签 $env:RELEASE_TAG 的发布工作流。"

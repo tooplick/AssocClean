@@ -1,0 +1,80 @@
+<UserControl x:Class="AssocClean.BackupPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      Background="Transparent">
+
+    <Grid Margin="{StaticResource PageMargin}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <DockPanel Grid.Row="0" Margin="0,0,0,8" LastChildFill="False">
+            <StackPanel Orientation="Horizontal">
+                <ui:Button x:Name="RefreshBtn" Content="刷新" Icon="{ui:SymbolIcon 'ArrowClockwise24'}"
+                           Click="RefreshClick" Margin="0,0,8,0"/>
+                <ui:Button x:Name="OpenBtn" Content="打开备份目录" Icon="{ui:SymbolIcon 'FolderOpen24'}"
+                           Click="OpenClick"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                <ui:Button x:Name="RestoreBtn" Appearance="Primary" Content="还原选中备份"
+                           Icon="{ui:SymbolIcon 'History24'}" Click="RestoreClick" Margin="0,0,8,0" IsEnabled="False"/>
+                <ui:Button x:Name="DeleteBtn" Content="删除选中备份" Click="DeleteClick" IsEnabled="False"/>
+            </StackPanel>
+        </DockPanel>
+
+        <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,0,0,8" Padding="4,6,4,4">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0" Margin="16,2,16,6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="170"/>
+                        <ColumnDefinition Width="100"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Style="{StaticResource TableHeaderText}" Text="备份时间"/>
+                    <TextBlock Grid.Column="1" Style="{StaticResource TableHeaderText}" Text=".reg 文件数"/>
+                    <TextBlock Grid.Column="2" Style="{StaticResource TableHeaderText}" Text="路径"/>
+                </Grid>
+
+                <ListView x:Name="List" Grid.Row="1" SelectionMode="Single"
+                          Background="Transparent" BorderThickness="0"
+                          ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                          ItemContainerStyle="{StaticResource RowItem}"
+                          SelectionChanged="ListSelectionChanged">
+                    <ListView.ItemTemplate>
+                        <DataTemplate>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="170"/>
+                                    <ColumnDefinition Width="100"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="{Binding Display}" FontSize="12.5"
+                                           VerticalAlignment="Center"
+                                           Foreground="{DynamicResource TextFillColorPrimaryBrush}"/>
+                                <TextBlock Grid.Column="1" Text="{Binding FileCount}" FontSize="12"
+                                           VerticalAlignment="Center"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                                <TextBlock Grid.Column="2" Text="{Binding Path}" FontSize="11"
+                                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                           ToolTip="{Binding Path}"
+                                           Foreground="{DynamicResource TextFillColorTertiaryBrush}"/>
+                            </Grid>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+            </Grid>
+        </Border>
+
+        <TextBlock x:Name="StatusLabel" Grid.Row="2" Text="备份保存在 文档\AssocClean-Backup"
+                   FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                   VerticalAlignment="Center" Margin="0,2,0,0"/>
+    </Grid>
+</UserControl>
