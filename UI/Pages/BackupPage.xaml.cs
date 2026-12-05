@@ -108,8 +108,8 @@ namespace AssocClean
             RestoreBtn.IsEnabled = false;
             List<string> log = UiFlow.RestoreRegFiles(regs, out bool elevated);
             string text = "还原完成";
-            int fail = log.Count(l => l.StartsWith("还原失败") || l.Contains("取消") || l.Contains("失败"));
-            if (fail > 0) text += "(有 " + fail + " 项失败,详见日志页)";
+            int fail = log.Count(l => l.StartsWith("Restore FAILED") || l.Contains("CANCELLED") || l.Contains("FAILED"));
+            if (fail > 0) text += "(有 " + fail + " 项失败,详见本地日志文件)";
             if (elevated) text += " · 已通过提权进程导入";
             StatusLabel.Text = text;
             RestoreBtn.IsEnabled = true;

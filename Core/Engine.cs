@@ -17,7 +17,9 @@ namespace AssocClean
 
         public static string BackupRoot()
         {
-            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "AssocClean-Backup");
+            return Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "AssocClean", "Backups");
         }
 
         // 清理前是否备份:默认开启,可在设置页关闭
@@ -374,9 +376,9 @@ namespace AssocClean
             }
             catch (Exception ex)
             {
-                log.Add("清理终止(无法创建备份目录): " + backupDir + " :: " + ex.Message);
+                log.Add("Clean STOPPED (cannot create backup directory): " + backupDir + " :: " + ex.Message);
                 foreach (CleanItem it in items)
-                    log.Add("清理跳过(备份目录不可用): " + it.Describe());
+                    log.Add("Clean SKIPPED (backup directory unavailable): " + it.Describe());
                 return;
             }
 
@@ -396,7 +398,7 @@ namespace AssocClean
                 if (backups.TryGetValue(keyPath, out bool backedUp) && backedUp)
                     ApplyItem(it, log);
                 else
-                    log.Add("清理跳过(备份失败): " + it.Describe());
+                    log.Add("Clean SKIPPED (backup failed): " + it.Describe());
             }
         }
 
@@ -434,21 +436,21 @@ namespace AssocClean
                     p.StandardError.ReadToEnd();
                     if (!p.WaitForExit(15000))
                     {
-                        log.Add("备份失败(操作超时): " + keyPath);
+                        log.Add("Backup FAILED (operation timed out): " + keyPath);
                         return false;
                     }
                     if (p.ExitCode == 0)
                     {
-                        log.Add("备份OK: " + keyPath);
+                        log.Add("Backup OK: " + keyPath);
                         return true;
                     }
-                    log.Add("备份失败(键可能不存在): " + keyPath);
+                    log.Add("Backup FAILED (registry key may not exist): " + keyPath);
                     return false;
                 }
             }
             catch (Exception ex)
             {
-                log.Add("备份失败: " + keyPath + " :: " + ex.Message);
+                log.Add("Backup FAILED: " + keyPath + " :: " + ex.Message);
                 return false;
             }
         }
@@ -469,11 +471,11 @@ namespace AssocClean
                     string err = p.StandardError.ReadToEnd();
                     p.StandardOutput.ReadToEnd();
                     p.WaitForExit(15000);
-                    if (p.ExitCode == 0) log.Add("还原OK: " + Path.GetFileName(file));
-                    else log.Add("还原失败: " + Path.GetFileName(file) + " :: " + err.Trim());
+                    if (p.ExitCode == 0) log.Add("Restore OK: " + Path.GetFileName(file));
+                    else log.Add("Restore FAILED: " + Path.GetFileName(file) + " :: " + err.Trim());
                 }
             }
-            catch (Exception ex) { log.Add("还原失败: " + file + " :: " + ex.Message); }
+            catch (Exception ex) { log.Add("Restore FAILED: " + file + " :: " + ex.Message); }
         }
 
         static void ApplyItem(CleanItem it, List<string> log)
@@ -487,7 +489,7 @@ namespace AssocClean
                     using RegistryKey k = b.OpenSubKey(it.SubKey, true);
                     if (k == null)
                     {
-                        log.Add("清理跳过(目标已不存在): " + it.Describe());
+                        log.Add("Clean SKIPPED (target no longer exists): " + it.Describe());
                         return;
                     }
                     k.DeleteValue(null, false);
@@ -501,11 +503,11 @@ namespace AssocClean
                 {
                     b.DeleteSubKeyTree(it.SubKey, false);
                 }
-                log.Add("清理OK: " + it.Describe());
+                log.Add("Clean OK: " + it.Describe());
             }
             catch (Exception ex)
             {
-                log.Add("清理FAIL: " + it.Describe() + " :: " + ex.Message);
+                log.Add("Clean FAILED: " + it.Describe() + " :: " + ex.Message);
             }
         }
 
@@ -537,7 +539,7 @@ namespace AssocClean
                     if (it != null) items.Add(it);
                 }
             }
-            catch (Exception ex) { log.Add("读取清理列表失败: " + ex.Message); }
+            catch (Exception ex) { log.Add("Read clean list FAILED: " + ex.Message); }
             // 有 BACKUP= 行才备份;没有则直接清理(调用方已选择不备份)
             RunClean(items, backupDir, log, backupDir != null);
             WriteResult(itemsFile, log);
@@ -555,7 +557,7 @@ namespace AssocClean
                     RegImport(f, log);
                 }
             }
-            catch (Exception ex) { log.Add("读取还原列表失败: " + ex.Message); }
+            catch (Exception ex) { log.Add("Read restore list FAILED: " + ex.Message); }
             WriteResult(listFile, log);
         }
 

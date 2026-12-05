@@ -41,6 +41,16 @@
                 </StackPanel>
             </Border>
 
+            <!-- 日志文件夹 -->
+            <Border Style="{StaticResource SettingCard}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource CardTitle}" Text="日志文件夹"/>
+                    <TextBlock Style="{StaticResource CardHint}" x:Name="LogDirText"/>
+                    <ui:Button Content="打开文件夹" Icon="{ui:SymbolIcon 'FolderOpen24'}"
+                               Click="OpenLogClick" Margin="0,10,0,0" HorizontalAlignment="Left"/>
+                </StackPanel>
+            </Border>
+
             <!-- 清理前备份 -->
             <Border Style="{StaticResource SettingCard}">
                 <StackPanel>

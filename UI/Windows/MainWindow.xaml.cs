@@ -31,7 +31,6 @@ namespace AssocClean
                 {
                     "scan" => new ScanPage(),
                     "backup" => new BackupPage(),
-                    "log" => new LogPage(),
                     _ => new SettingsPage()
                 };
                 _pages[key] = page;

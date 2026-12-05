@@ -69,16 +69,16 @@ namespace AssocClean
                             foreach (string line in File.ReadAllLines(rf, Encoding.UTF8))
                                 if (!line.StartsWith("ASSOCCLEAN")) log.Add(line);
                     }
-                    else log.Add("提权清理超时。");
+                    else log.Add("Elevated clean TIMED OUT.");
                 }
             }
             catch (System.ComponentModel.Win32Exception wex)
             {
-                log.Add("HKLM 清理被取消(未授权 UAC): " + wex.Message);
+                log.Add("HKLM clean CANCELLED (UAC not authorized): " + wex.Message);
             }
             catch (Exception ex)
             {
-                log.Add("HKLM 清理启动失败: " + ex.Message);
+                log.Add("HKLM clean START FAILED: " + ex.Message);
             }
             finally
             {
@@ -120,11 +120,11 @@ namespace AssocClean
                 }
                 catch (System.ComponentModel.Win32Exception wex)
                 {
-                    log.Add("还原被取消(未授权 UAC): " + wex.Message);
+                    log.Add("Restore CANCELLED (UAC not authorized): " + wex.Message);
                 }
                 catch (Exception ex)
                 {
-                    log.Add("提权还原启动失败: " + ex.Message);
+                    log.Add("Elevated restore START FAILED: " + ex.Message);
                 }
                 finally
                 {

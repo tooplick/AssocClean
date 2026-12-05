@@ -17,7 +17,7 @@ AssocClean 是一个面向 Windows 的文件关联残留清理工具。它扫描
 首次清理前建议确认扫描结果。默认会在清理前自动备份，备份目录为：
 
 ```text
-文档\AssocClean-Backup\<时间戳>\
+%LocalAppData%\AssocClean\Backups\<时间戳>\
 ```
 
 ## 从源码构建与发布
@@ -63,7 +63,7 @@ AssocClean/
 │       ├── CommandAnalyzer.cs
 │       └── CommandVerdict.cs
 ├── Infrastructure/          # 跨页面基础设施
-│   └── LogHub.cs
+│   └── LogHub.cs             # 本地日志写入
 ├── UI/                      # WPF 窗口和页面
 │   ├── Windows/
 │   │   ├── MainWindow.xaml
@@ -75,15 +75,13 @@ AssocClean/
 │       ├── ScanPage.xaml.cs
 │       ├── BackupPage.xaml
 │       ├── BackupPage.xaml.cs
-│       ├── LogPage.xaml
-│       ├── LogPage.xaml.cs
 │       ├── SettingsPage.xaml
 │       └── SettingsPage.xaml.cs
 ├── README.md                # 项目说明
 └── LICENSE                  # MIT 许可证
 ```
 
-根目录只保留应用入口、项目配置和发布相关文件。页面代码放在 `UI`，注册表处理放在 `Core`，日志等跨模块能力放在 `Infrastructure`；当前仍使用统一的 `AssocClean` 命名空间，目录整理不会改变现有页面和业务 API。
+根目录只保留应用入口、项目配置和发布相关文件。页面代码放在 `UI`，注册表处理放在 `Core`，日志写入放在 `Infrastructure`；日志默认保存到 `%LocalAppData%\AssocClean\Logs\assocclean.log`。当前仍使用统一的 `AssocClean` 命名空间，目录整理不会改变现有页面和业务 API。
 
 ## 安全边界与限制
 
@@ -94,7 +92,7 @@ AssocClean/
 - `rundll32.exe`、未就绪磁盘和其他不确定目标会标记为“需确认”，不会默认清理
 - UWP、MSI 和 COM 处理器无法完整判断时会保留原状
 - `SystemFileAssociations` 下嵌套的 `OpenWithList` 不在当前扫描范围
-- `UserChoice` 受 Windows 哈希保护，个别项目删除失败时会记录在日志中
+- `UserChoice` 受 Windows 哈希保护，个别项目删除失败时会记录在 `%LocalAppData%\AssocClean\Logs\assocclean.log`
 
 AssocClean 不保证所有注册表项都能安全判定。清理前请检查列表；建议保持备份开启。
 

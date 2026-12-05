@@ -156,21 +156,12 @@ namespace AssocClean
             StatusLabel.Text = "正在清理…(HKLM 项会弹出 UAC 提权)";
             List<string> log = await Task.Run(() => DoClean(sel, backupDir));
             LogHub.AppendLines(log);
-            // 仅在备份目录确实由 RunClean 创建成功时才写日志文件
-            if (backup && Directory.Exists(backupDir))
-            {
-                try
-                {
-                    File.WriteAllLines(Path.Combine(backupDir, "clean-log.txt"), log.ToArray(), Encoding.UTF8);
-                }
-                catch { }
-            }
-            int ok = log.Count(l => l.StartsWith("清理OK"));
-            int fail = log.Count(l => l.StartsWith("清理FAIL"));
+            int ok = log.Count(l => l.StartsWith("Clean OK"));
+            int fail = log.Count(l => l.StartsWith("Clean FAILED"));
             SetBusy(false);
             await ShowBox("AssocClean",
                 "清理完成:成功 " + ok + " 项,失败 " + fail + " 项。" +
-                (backup ? "\n日志: " + Path.Combine(backupDir, "clean-log.txt") : ""),
+                "\n日志文件: " + LogHub.LogFilePath,
                 "确定");
             RunScan();
         }
@@ -197,7 +188,7 @@ namespace AssocClean
             }
             catch (Exception ex)
             {
-                log.Add("清理过程异常: " + ex.Message);
+                log.Add("Clean process FAILED: " + ex.Message);
             }
             return log;
         }

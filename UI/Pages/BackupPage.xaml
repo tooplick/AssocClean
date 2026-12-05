@@ -73,7 +73,7 @@
             </Grid>
         </Border>
 
-        <TextBlock x:Name="StatusLabel" Grid.Row="2" Text="备份保存在 文档\AssocClean-Backup"
+        <TextBlock x:Name="StatusLabel" Grid.Row="2" Text="备份保存在 %LocalAppData%\AssocClean\Backups"
                    FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                    VerticalAlignment="Center" Margin="0,2,0,0"/>
     </Grid>

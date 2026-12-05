@@ -11,6 +11,7 @@ namespace AssocClean
         {
             InitializeComponent();
             BackupDirText.Text = Engine.BackupRoot();
+            LogDirText.Text = LogHub.LogDirectoryPath;
             BackupBeforeClean.IsChecked = Engine.BackupBeforeClean;
             VersionText.Text = "AssocClean v" + (System.Reflection.Assembly.GetExecutingAssembly()
                 .GetName().Version?.ToString(3) ?? "2.0.0");
@@ -37,7 +38,19 @@ namespace AssocClean
         {
             string root = Engine.BackupRoot();
             Directory.CreateDirectory(root);
-            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe", "\"" + root + "\"")
+            OpenFolder(root);
+        }
+
+        void OpenLogClick(object sender, RoutedEventArgs e)
+        {
+            string root = LogHub.LogDirectoryPath;
+            Directory.CreateDirectory(root);
+            OpenFolder(root);
+        }
+
+        static void OpenFolder(string path)
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe", "\"" + path + "\"")
             {
                 UseShellExecute = true
             });

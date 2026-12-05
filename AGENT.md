@@ -6,7 +6,7 @@
 - 目标框架：`.NET 10`，`net10.0-windows`。
 - UI 框架：WPF-UI `4.3.0`，主题由 WPF-UI 管理。
 - 应用入口：[App.xaml](App.xaml) 和 [App.xaml.cs](App.xaml.cs)。
-- 主要页面：`ScanPage`、`BackupPage`、`LogPage`、`SettingsPage`。
+- 主要页面：`ScanPage`、`BackupPage`、`SettingsPage`。
 - 核心逻辑：[Core/Engine.cs](Core/Engine.cs)；提权流程：[Core/UiFlow.cs](Core/UiFlow.cs)。
 - 领域模型位于 `Core/Models`，命令判定位于 `Core/Scanning`。
 
