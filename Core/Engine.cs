@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Security.Principal;
@@ -488,6 +489,19 @@ namespace AssocClean
             return RegistryView.Default;
         }
 
+        static Encoding RegOutputEncoding()
+        {
+            try
+            {
+                Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+                return Encoding.GetEncoding(CultureInfo.CurrentCulture.TextInfo.OEMCodePage);
+            }
+            catch
+            {
+                return Encoding.UTF8;
+            }
+        }
+
         static string ViewLogSuffix(RegistryView view)
         {
             if (view == RegistryView.Registry32) return " (32-bit)";
@@ -548,15 +562,32 @@ namespace AssocClean
                     UseShellExecute = false,
                     CreateNoWindow = true,
                     RedirectStandardOutput = true,
-                    RedirectStandardError = true
+                    RedirectStandardError = true,
+                    StandardOutputEncoding = RegOutputEncoding(),
+                    StandardErrorEncoding = RegOutputEncoding()
                 };
                 using (Process p = Process.Start(psi))
                 {
-                    string err = p.StandardError.ReadToEnd();
-                    p.StandardOutput.ReadToEnd();
-                    p.WaitForExit(15000);
-                    if (p.ExitCode == 0) log.Add("Restore OK: " + Path.GetFileName(file));
-                    else log.Add("Restore FAILED: " + Path.GetFileName(file) + " :: " + err.Trim());
+                    Task<string> errorTask = p.StandardError.ReadToEndAsync();
+                    Task<string> outputTask = p.StandardOutput.ReadToEndAsync();
+                    if (!p.WaitForExit(15000))
+                    {
+                        try { p.Kill(true); } catch { }
+                        log.Add("Restore FAILED: " + Path.GetFileName(file) + " :: 操作超时 (15 秒)");
+                        return;
+                    }
+                    Task.WaitAll(errorTask, outputTask);
+                    string error = errorTask.Result.Trim();
+                    string output = outputTask.Result.Trim();
+                    if (p.ExitCode == 0)
+                        log.Add("Restore OK: " + Path.GetFileName(file));
+                    else
+                    {
+                        string detail = string.IsNullOrEmpty(error) ? output : error;
+                        if (string.IsNullOrEmpty(detail)) detail = "reg.exe exit code " + p.ExitCode;
+                        log.Add("Restore FAILED: " + Path.GetFileName(file) +
+                            " [exit " + p.ExitCode + "] :: " + detail);
+                    }
                 }
             }
             catch (Exception ex) { log.Add("Restore FAILED: " + file + " :: " + ex.Message); }

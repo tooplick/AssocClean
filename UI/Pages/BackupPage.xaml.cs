@@ -26,20 +26,15 @@ namespace AssocClean
         {
             List.Items.Clear();
             string root = Engine.BackupRoot();
-            if (!Directory.Exists(root))
-            {
-                StatusLabel.Text = "暂无备份(清理时会自动生成)";
-                return;
-            }
+            if (!Directory.Exists(root)) return;
 
             string[] dirs;
             try
             {
                 dirs = Directory.GetDirectories(root);
             }
-            catch (Exception ex)
+            catch
             {
-                StatusLabel.Text = "无法读取备份目录: " + ex.Message;
                 return;
             }
 
@@ -58,9 +53,6 @@ namespace AssocClean
 
                 List.Items.Add(new BackupVm { Display = display, FileCount = count, Path = dir });
             }
-            StatusLabel.Text = List.Items.Count > 0
-                ? "共 " + List.Items.Count + " 组备份;选中后点击 [还原选中备份]"
-                : "暂无备份(清理时会自动生成)";
         }
 
         void RefreshClick(object sender, RoutedEventArgs e) => Refresh();
@@ -104,14 +96,8 @@ namespace AssocClean
                 "将导入 " + vm.Display + " 的全部 " + regs.Length + " 个 .reg 备份,覆盖当前注册表值。\n确定继续吗?",
                 "还原", "取消")) return;
 
-            StatusLabel.Text = "正在还原…(含 HKLM 内容时会弹出 UAC)";
             RestoreBtn.IsEnabled = false;
-            List<string> log = UiFlow.RestoreRegFiles(regs, out bool elevated);
-            string text = "还原完成";
-            int fail = log.Count(l => l.StartsWith("Restore FAILED") || l.Contains("CANCELLED") || l.Contains("FAILED"));
-            if (fail > 0) text += "(有 " + fail + " 项失败,详见本地日志文件)";
-            if (elevated) text += " · 已通过提权进程导入";
-            StatusLabel.Text = text;
+            List<string> log = UiFlow.RestoreRegFiles(regs, out _);
             RestoreBtn.IsEnabled = true;
             LogHub.AppendLines(log);
         }

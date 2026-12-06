@@ -81,6 +81,12 @@
                             <TextBlock Text="备份恢复" FontSize="13.5" VerticalAlignment="Center"/>
                         </StackPanel>
                     </ListBoxItem>
+                    <ListBoxItem Tag="logs">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="DocumentText24" FontSize="16" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="运行日志" FontSize="13.5" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </ListBoxItem>
                     <ListBoxItem Tag="settings">
                         <StackPanel Orientation="Horizontal">
                             <ui:SymbolIcon Symbol="Settings24" FontSize="16" Margin="0,0,10,0" VerticalAlignment="Center"/>
@@ -91,7 +97,12 @@
             </Grid>
 
             <!-- 页面宿主 -->
-            <ContentPresenter x:Name="NavHost" Grid.Column="1"/>
+            <ContentPresenter x:Name="NavHost" Grid.Column="1"
+                              RenderTransformOrigin="0.5,0.5">
+                <ContentPresenter.RenderTransform>
+                    <TranslateTransform x:Name="NavHostTransform" X="0"/>
+                </ContentPresenter.RenderTransform>
+            </ContentPresenter>
         </Grid>
     </Grid>
 </ui:FluentWindow>

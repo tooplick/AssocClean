@@ -54,6 +54,61 @@
                 <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}"/>
             </Style>
 
+            <!-- 全局极简滚动条:透明轨道,无按钮,仅保留细滑块 -->
+            <Style TargetType="ScrollBar">
+                <Setter Property="Width" Value="6"/>
+                <Setter Property="Height" Value="6"/>
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="BorderBrush" Value="Transparent"/>
+                <Setter Property="BorderThickness" Value="0"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ScrollBar">
+                            <Grid Background="Transparent">
+                                <Track x:Name="PART_Track"
+                                       Orientation="{TemplateBinding Orientation}"
+                                        IsDirectionReversed="True"
+                                       Focusable="False">
+                                    <Track.DecreaseRepeatButton>
+                                        <RepeatButton Command="{x:Static ScrollBar.PageUpCommand}"
+                                                      Background="Transparent" BorderThickness="0"
+                                                      IsTabStop="False" Focusable="False" Opacity="0"/>
+                                    </Track.DecreaseRepeatButton>
+                                    <Track.Thumb>
+                                        <Thumb Background="{DynamicResource TextFillColorTertiaryBrush}"
+                                               BorderThickness="0" MinWidth="6" MinHeight="24">
+                                            <Thumb.Template>
+                                                <ControlTemplate TargetType="Thumb">
+                                                    <Border Background="{TemplateBinding Background}"
+                                                            CornerRadius="3"/>
+                                                </ControlTemplate>
+                                            </Thumb.Template>
+                                        </Thumb>
+                                    </Track.Thumb>
+                                    <Track.IncreaseRepeatButton>
+                                        <RepeatButton Command="{x:Static ScrollBar.PageDownCommand}"
+                                                      Background="Transparent" BorderThickness="0"
+                                                      IsTabStop="False" Focusable="False" Opacity="0"/>
+                                    </Track.IncreaseRepeatButton>
+                                </Track>
+                            </Grid>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="Orientation" Value="Horizontal">
+                                    <Setter Property="Width" Value="Auto"/>
+                                    <Setter Property="Height" Value="6"/>
+                                    <Setter TargetName="PART_Track" Property="IsDirectionReversed" Value="False"/>
+                                </Trigger>
+                                <Trigger Property="Orientation" Value="Vertical">
+                                    <Setter Property="Width" Value="6"/>
+                                    <Setter Property="Height" Value="Auto"/>
+                                    <Setter TargetName="PART_Track" Property="IsDirectionReversed" Value="True"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
             <!-- 表头文字 -->
             <Style x:Key="TableHeaderText" TargetType="TextBlock">
                 <Setter Property="FontSize" Value="11.5"/>
@@ -69,6 +124,7 @@
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="ListBoxItem">
+
                             <Border x:Name="bd" CornerRadius="4" Background="Transparent"
                                     Padding="16,0" MinHeight="38" Margin="0,1">
                                 <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center"/>

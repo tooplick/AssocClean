@@ -1,6 +1,9 @@
+using System;
 using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
 using Wpf.Ui.Appearance;
 using Wpf.Ui.Controls;
 
@@ -31,11 +34,38 @@ namespace AssocClean
                 {
                     "scan" => new ScanPage(),
                     "backup" => new BackupPage(),
+                    "logs" => new LogPage(),
                     _ => new SettingsPage()
                 };
                 _pages[key] = page;
             }
             NavHost.Content = page;
+            Dispatcher.BeginInvoke(new Action(() => ScrollBarReveal.Attach(this)));
+
+            NavHost.Opacity = 0;
+            NavHostTransform.X = 14;
+            var storyboard = new Storyboard();
+
+            var opacityAnimation = new DoubleAnimation
+            {
+                To = 1,
+                Duration = TimeSpan.FromMilliseconds(240),
+                EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
+            };
+            Storyboard.SetTarget(opacityAnimation, NavHost);
+            Storyboard.SetTargetProperty(opacityAnimation, new PropertyPath(UIElement.OpacityProperty));
+            storyboard.Children.Add(opacityAnimation);
+
+            var slideAnimation = new DoubleAnimation
+            {
+                To = 0,
+                Duration = TimeSpan.FromMilliseconds(240),
+                EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
+            };
+            Storyboard.SetTarget(slideAnimation, NavHostTransform);
+            Storyboard.SetTargetProperty(slideAnimation, new PropertyPath(TranslateTransform.XProperty));
+            storyboard.Children.Add(slideAnimation);
+            storyboard.Begin();
         }
 
         void NavSelectionChanged(object sender, SelectionChangedEventArgs args)

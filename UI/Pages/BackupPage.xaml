@@ -8,7 +8,6 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
         <DockPanel Grid.Row="0" Margin="0,0,0,8" LastChildFill="False">
@@ -73,8 +72,5 @@
             </Grid>
         </Border>
 
-        <TextBlock x:Name="StatusLabel" Grid.Row="2" Text="备份保存在 %LocalAppData%\AssocClean\Backups"
-                   FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                   VerticalAlignment="Center" Margin="0,2,0,0"/>
     </Grid>
 </UserControl>

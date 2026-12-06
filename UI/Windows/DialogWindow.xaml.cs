@@ -1,4 +1,6 @@
 using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
 
 namespace AssocClean
 {
@@ -15,6 +17,43 @@ namespace AssocClean
                 CancelButton.Content = cancelText;
                 CancelButton.Visibility = Visibility.Visible;
             }
+        }
+
+        void DialogSurfaceLoaded(object sender, RoutedEventArgs e)
+        {
+            DialogSurface.Opacity = 0;
+            var storyboard = new Storyboard();
+
+            var opacityAnimation = new DoubleAnimation
+            {
+                To = 1,
+                Duration = TimeSpan.FromMilliseconds(220),
+                EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
+            };
+            Storyboard.SetTarget(opacityAnimation, DialogSurface);
+            Storyboard.SetTargetProperty(opacityAnimation, new PropertyPath(UIElement.OpacityProperty));
+            storyboard.Children.Add(opacityAnimation);
+
+            var scaleXAnimation = new DoubleAnimation
+            {
+                To = 1,
+                Duration = TimeSpan.FromMilliseconds(220),
+                EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
+            };
+            Storyboard.SetTarget(scaleXAnimation, DialogScale);
+            Storyboard.SetTargetProperty(scaleXAnimation, new PropertyPath(ScaleTransform.ScaleXProperty));
+            storyboard.Children.Add(scaleXAnimation);
+
+            var scaleYAnimation = new DoubleAnimation
+            {
+                To = 1,
+                Duration = TimeSpan.FromMilliseconds(220),
+                EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
+            };
+            Storyboard.SetTarget(scaleYAnimation, DialogScale);
+            Storyboard.SetTargetProperty(scaleYAnimation, new PropertyPath(ScaleTransform.ScaleYProperty));
+            storyboard.Children.Add(scaleYAnimation);
+            storyboard.Begin();
         }
 
         void PrimaryClick(object sender, RoutedEventArgs e)

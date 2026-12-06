@@ -41,5 +41,39 @@ namespace AssocClean
             if (lines == null) return;
             foreach (string line in lines) Append(line);
         }
+
+        public static string ReadAll()
+        {
+            lock (_gate)
+            {
+                try
+                {
+                    return File.Exists(LogFilePath)
+                        ? File.ReadAllText(LogFilePath, Utf8NoBom)
+                        : "";
+                }
+                catch
+                {
+                    return "";
+                }
+            }
+        }
+
+        public static bool Clear()
+        {
+            lock (_gate)
+            {
+                try
+                {
+                    if (File.Exists(LogFilePath))
+                        File.WriteAllText(LogFilePath, "", Utf8NoBom);
+                    return true;
+                }
+                catch
+                {
+                    return false;
+                }
+            }
+        }
     }
 }
